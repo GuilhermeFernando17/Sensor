@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Sensor LED com Borda</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f4f4f4;
+    }
+
+    /* Zona de detecção: só a borda listrada */
+    #zona {
+      position: relative;
+      width: 250px;  /* tamanho da zona */
+      height: 250px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 8px solid;
+      border-image: repeating-linear-gradient(
+        45deg,
+        yellow 0 10px,
+        black 10px 20px
+      ) 10; /* cria listras na borda */
+      border-radius: 10px; /* cantos arredondados */
+    }
+
+    #sensor {
+      width: 100px; /* tamanho do sensor */
+      transition: transform 0.2s ease;
+      z-index: 1; /* fica acima da borda */
+    }
+
+    #sensor.active {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div id="zona">
+    <img
+      id="sensor"
+      src="{{ url_for('static', filename='img/sensor_off.png') }}"
+      alt="Sensor LED Apagado"
+    >
+  </div>
+
+  <script>
+    const sensor = document.getElementById("sensor");
+    const zona = document.getElementById("zona");
+    const offSrc = "{{ url_for('static', filename='img/sensor_off.png') }}";
+    const onSrc = "{{ url_for('static', filename='img/sensor_on.png') }}";
+
+    // Checa se o mouse está dentro da zona
+    document.addEventListener("mousemove", (e) => {
+      const rect = zona.getBoundingClientRect();
+      if (
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      ) {
+        if (sensor.src !== onSrc) {
+          sensor.src = onSrc;
+          sensor.classList.add("active");
+          fetch("/log", { method: "POST" });
+        }
+      } else {
+        if (sensor.src !== offSrc) {
+          sensor.src = offSrc;
+          sensor.classList.remove("active");
+        }
+      }
+    });
+  </script>
+</body>
+</html>
